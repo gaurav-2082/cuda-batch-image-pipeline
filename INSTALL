@@ -1,0 +1,43 @@
+Installation and usage
+======================
+
+Requirements
+------------
+* NVIDIA GPU with a working driver (`nvidia-smi` lists the GPU).
+* CUDA Toolkit 11.0 or newer (provides `nvcc` and the CUDA runtime).
+* A C++17 host compiler supported by your CUDA version (e.g. g++ 9+).
+* GNU make and bash.
+* For the real data set only: curl or wget, tar, Python 3 and Pillow
+  (`python3 -m pip install --user pillow`; the conversion script installs
+  it automatically if it is missing).
+
+Linux (including the Coursera lab)
+----------------------------------
+1. Build:
+       make build
+   To build native code for a specific GPU, pass its compute capability,
+   e.g.  make build ARCH=-arch=sm_75
+2. (Optional) Run the edge-case tests:
+       make test
+3. Download and convert the SIPI images (a few tens of MB, needs internet):
+       make fetch-data
+4. Run both experiments and write the logs and results:
+       ./run.sh
+   If `./run.sh` reports "Permission denied", run `chmod +x run.sh` or use
+   `bash run.sh`.
+
+Without internet access
+-----------------------
+`run.sh` skips the SIPI experiment if the download fails and still runs the
+synthetic experiment (500 generated 256x256 images). Any folder of 8-bit
+.pgm/.ppm images can also be processed directly:
+       ./bin/image_pipeline --input_dir /path/to/images
+
+Troubleshooting
+---------------
+* "nvcc: command not found": add the toolkit to the PATH, e.g.
+  export PATH=/usr/local/cuda/bin:$PATH
+* "no kernel image is available for execution on the device": rebuild with
+  ARCH set to your GPU's compute capability (see `nvidia-smi` or the first
+  line of the program output).
+* Windows: use WSL2 with the CUDA toolkit for WSL and follow the Linux steps.
